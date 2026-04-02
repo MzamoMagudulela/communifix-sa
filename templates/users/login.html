@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - CommuniFixSA{% endblock %}
+
+{% block content %}
+<div class="card mt-2" style="max-width: 400px; margin-left: auto; margin-right: auto;">
+    <h2 class="card-title text-center">{{ t.login|default:"Login" }}</h2>
+    <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn mt-1">{{ t.login|default:"Login" }}</button>
+    </form>
+    <p class="text-center mt-1">Don't have an account? <a href="{% url 'register' %}">{{ t.register|default:"Register" }}</a></p>
+</div>
+{% endblock %}

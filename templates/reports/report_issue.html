@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Issue - CommuniFixSA{% endblock %}
+
+{% block content %}
+<div class="card mt-2" style="max-width: 600px; margin-left: auto; margin-right: auto;">
+    <h2 class="card-title text-center">{{ t.report_issue|default:"Report Issue" }}</h2>
+    <form method="post" action="{% url 'report_issue' %}">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="id_title">{{ t.title|default:"Title" }}</label>
+            {{ form.title }}
+        </div>
+        <div class="form-group">
+            <label for="id_issue_type">{{ t.type|default:"Issue Type" }}</label>
+            {{ form.issue_type }}
+        </div>
+        <div class="form-group">
+            <label for="id_description">{{ t.description|default:"Description" }}</label>
+            {{ form.description }}
+        </div>
+        <button type="submit" class="btn mt-1">{{ t.submit|default:"Submit" }}</button>
+    </form>
+</div>
+{% endblock %}

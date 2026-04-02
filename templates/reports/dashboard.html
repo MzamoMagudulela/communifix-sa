@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - CommuniFixSA{% endblock %}
+
+{% block content %}
+<div class="mt-2 text-center">
+    <h2>{{ t.welcome|default:"Welcome to CommuniFixSA" }}, {{ request.user.username }}!</h2>
+    <p>Select an option below to manage your community issues.</p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card text-center">
+        <h3 class="card-title">{{ t.report_issue|default:"Report Issue" }}</h3>
+        <p>Report a new problem like a water leak or pothole.</p>
+        <a href="{% url 'report_issue' %}" class="btn mt-1">{{ t.report_issue|default:"Report Issue" }}</a>
+    </div>
+    
+    <div class="card text-center">
+        <h3 class="card-title">{{ t.check_status|default:"Check Status" }}</h3>
+        <p>View the progress of issues you have submitted.</p>
+        <a href="{% url 'check_status' %}" class="btn mt-1">{{ t.check_status|default:"Check Status" }}</a>
+    </div>
+</div>
+{% endblock %}

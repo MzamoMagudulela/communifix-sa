@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Check Status - CommuniFixSA{% endblock %}
+
+{% block content %}
+<div class="mt-2">
+    <h2 class="text-center">{{ t.check_status|default:"Check Status" }}</h2>
+    
+    {% if issues %}
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ t.title|default:"Title" }}</th>
+                    <th>{{ t.type|default:"Issue Type" }}</th>
+                    <th>{{ t.date|default:"Date Reported" }}</th>
+                    <th>{{ t.status|default:"Status" }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for issue in issues %}
+                <tr>
+                    <td><a href="{% url 'issue_detail' issue.id %}" style="color: var(--primary-color); font-weight: 500; text-decoration: underline;">{{ issue.title }}</a></td>
+                    <td>{{ issue.issue_type }}</td>
+                    <td>{{ issue.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <span class="status status-{{ issue.status|lower|cut:' ' }}">{{ issue.status }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="card text-center mt-2">
+            <p>You haven't reported any issues yet.</p>
+            <a href="{% url 'report_issue' %}" class="btn mt-1">{{ t.report_issue|default:"Report Issue" }}</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

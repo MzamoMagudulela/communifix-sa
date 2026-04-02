@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Issue Details - CommuniFixSA{% endblock %}
+
+{% block content %}
+<style>
+    .msg-base {
+        margin-bottom: 1rem;
+        padding: 1rem;
+        border-radius: 8px;
+    }
+    .msg-own {
+        background-color: #e3f2fd;
+        margin-left: 20%;
+    }
+    .msg-other {
+        background-color: white;
+        border: 1px solid #e0e0e0;
+        margin-right: 20%;
+    }
+</style>
+
+<div class="mt-2" style="max-width: 800px; margin: 0 auto;">
+    <h2 class="text-center">Issue Details</h2>
+    
+    <div class="card" style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <h3 style="margin-top: 0; color: var(--primary-color);">{{ issue.title }}</h3>
+            <span class="status status-{{ issue.status|lower|cut:' ' }}">{{ issue.status }}</span>
+        </div>
+        <p><strong>Reported By:</strong> {{ issue.reporter.username }}</p>
+        <p><strong>Issue Type:</strong> {{ issue.issue_type }}</p>
+        <p><strong>Date:</strong> {{ issue.created_at|date:"F j, Y, g:i a" }}</p>
+        <div style="background-color: rgba(0,0,0,0.03); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+            <strong>Description:</strong><br/>
+            {{ issue.description|linebreaks }}
+        </div>
+    </div>
+
+    <h3 style="color: var(--primary-color); border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem;">Feedback & Communication</h3>
+    
+    <div class="chat-container" style="background-color: #f8f9fa; border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; max-height: 400px; overflow-y: auto;">
+        {% if comments %}
+            {% for comment in comments %}
+                <div class="message msg-base {% if comment.user == request.user %}msg-own{% else %}msg-other{% endif %}">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.85rem; color: #666;">
+                        <strong>{% if comment.user.is_staff %}Admin{% else %}{{ comment.user.username }}{% endif %}</strong>
+                        <span>{{ comment.created_at|date:"M j, g:i a" }}</span>
+                    </div>
+                    <div>
+                        {{ comment.comment|linebreaks }}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-center" style="color: #666;">No feedback or messages yet. Start the conversation below!</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <form method="post" action="{% url 'issue_detail' issue.id %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="comment">{% if request.user.is_staff %}Leave Feedback for Reporter{% else %}Send Message to Admin{% endif %}</label>
+                <textarea name="comment" id="comment" rows="3" required style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: 4px;" placeholder="Type your message here..."></textarea>
+            </div>
+            <button type="submit" class="btn">Send Message <i class="fas fa-paper-plane" style="margin-left:5px;"></i></button>
+        </form>
+    </div>
+    
+    <div style="margin-top: 1.5rem; text-align: center;">
+        {% if request.user.is_staff %}
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Admin Dashboard</a>
+        {% else %}
+            <a href="{% url 'check_status' %}" class="btn btn-secondary">Back to My Issues</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

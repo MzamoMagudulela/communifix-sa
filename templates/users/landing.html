@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Welcome - CommuniFixSA{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-text">
+        <h1>{{ t.welcome|default:"Welcome to CommuniFixSA" }}</h1>
+        <p>{{ t.subtitle|default:"Fix Your Community Faster. Report infrastructure issues directly to your local municipality and track their progress in real-time." }}</p>
+        
+        <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 8px; max-width: 400px; margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.1);">
+            <h4 style="margin-top: 0; color: var(--text-inverse);">{{ t.choose_lang|default:"Choose Your Language" }}</h4>
+            <form method="post" action="{% url 'landing' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <select name="language" required style="background: #fff; color: #333;">
+                        {% for code, name in languages.items %}
+                            <option value="{{ code }}" {% if current_language == code %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">{{ t.submit|default:"Submit" }}</button>
+            </form>
+        </div>
+
+        <div>
+            <a href="{% url 'register' %}" class="btn" style="font-size: 1.1rem; padding: 0.8rem 2rem;">{{ t.register|default:"Register to Report" }}</a>
+            <a href="{% url 'login' %}" class="btn btn-secondary" style="font-size: 1.1rem; padding: 0.8rem 2rem; margin-left: 0.5rem;">{{ t.login|default:"Login" }}</a>
+            <button id="mediaBtn" class="btn" style="font-size: 1.1rem; padding: 0.8rem 2rem; margin-left: 0.5rem; background-color: var(--secondary-color); color: white;">Media <i class="fas fa-share-alt"></i></button>
+        </div>
+    </div>
+    
+    <div class="hero-image">
+        <img src="{% static 'smart_city_hero.png' %}" alt="Smart City Community">
+    </div>
+</div>
+
+<div class="stats-row mb-2">
+    <div class="stat-box">
+        <h3>{{ total_issues }}</h3>
+        <p>Total Reports Submitted</p>
+    </div>
+    <div class="stat-box">
+        <h3>{{ resolved_issues }}</h3>
+        <p>Issues Resolved</p>
+    </div>
+    <div class="stat-box">
+        <h3>100%</h3>
+        <p>Community Powered</p>
+    </div>
+</div>
+
+<!-- Media Popup Modal -->
+<div id="mediaModal" class="media-modal">
+    <div class="media-modal-content">
+        <span class="close-modal" id="closeMedia">&times;</span>
+        <h3 style="margin-top: 0; color: var(--primary-color);">Are you want to start a Chat</h3>
+        <div class="social-links">
+            <a href="https://wa.me/" class="social-icon whatsapp" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+            <a href="https://twitter.com/" class="social-icon twitter" target="_blank" title="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="https://facebook.com/" class="social-icon facebook" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Media Modal Styles */
+    .media-modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        align-items: center;
+        justify-content: center;
+    }
+    .media-modal-content {
+        background-color: #fff;
+        padding: 2rem;
+        border-radius: 12px;
+        text-align: center;
+        position: relative;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        max-width: 400px;
+        width: 90%;
+        animation: modalFadeIn 0.3s ease-out;
+    }
+    @keyframes modalFadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .close-modal {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #888;
+        transition: color 0.2s;
+    }
+    .close-modal:hover {
+        color: #333;
+    }
+    .social-links {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+    .social-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        color: white;
+        font-size: 1.8rem;
+        text-decoration: none;
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+    }
+    .social-icon:hover {
+        transform: scale(1.15) translateY(-5px);
+        box-shadow: 0 10px 15px rgba(0,0,0,0.2);
+        color: white;
+    }
+    .whatsapp { background-color: #25D366; }
+    .twitter { background-color: #000000; }
+    .facebook { background-color: #1877F2; }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var modal = document.getElementById("mediaModal");
+        var btn = document.getElementById("mediaBtn");
+        var span = document.getElementById("closeMedia");
+
+        btn.onclick = function() {
+            modal.style.display = "flex";
+        }
+
+        span.onclick = function() {
+            modal.style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    });
+</script>
+{% endblock %}

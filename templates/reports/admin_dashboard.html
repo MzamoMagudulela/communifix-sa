@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - CommuniFixSA{% endblock %}
+
+{% block content %}
+<div class="mt-2">
+    <h2 class="text-center">Admin Dashboard</h2>
+    <p class="text-center">Manage and update reported community issues.</p>
+    
+    {% if issues %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Reporter</th>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th>Current Status</th>
+                    <th>Update Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for issue in issues %}
+                <tr>
+                    <td><a href="{% url 'issue_detail' issue.id %}" style="color: var(--primary-color); font-weight: 500; text-decoration: underline;">{{ issue.title }}</a></td>
+                    <td>{{ issue.reporter.username }}</td>
+                    <td>{{ issue.issue_type }}</td>
+                    <td>{{ issue.created_at|date:"Y-m-d" }}</td>
+                    <td>
+                        <span class="status status-{{ issue.status|lower|cut:' ' }}">{{ issue.status }}</span>
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'update_status' issue.id %}" style="display:flex; flex-direction:row; gap:0.5rem; align-items:center;">
+                            {% csrf_token %}
+                            <select name="status" required>
+                                {% for val, display in status_choices %}
+                                    <option value="{{ val }}" {% if issue.status == val %}selected{% endif %}>{{ display }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="card text-center mt-2">
+            <p>No issues have been reported yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
